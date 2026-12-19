@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 DEMO = Path(__file__).parent / "demo"
+LIBRARY = Path(__file__).parent.parent / "templates" / "answer-library.csv"
 DEMO_DAY = date(2026, 12, 19)
 REQUIRED = ("question_id", "status", "answer", "owner", "proof_file", "proof_date", "fresh_days")
 KNOWN = REQUIRED + ("topic", "question", "what_they_mean", "pattern_yes", "pattern_partly",
@@ -33,8 +34,10 @@ EMPTY_WORDS = {"", "-", "?", "n/a", "na", "none", "nil", "unknown", "missing", "
                "upon request", "on request", "see above", "same as above", "verbal", "ask us"}
 NOT_A_PERSON = re.compile(r"(?:the |our |whole |entire )*(?:\w+ )?(?:team|everyone|everybody|anyone|nobody|company|staff"
                           r"|unassigned|all|all of us|department|same|tbc|engineering|it|ops|security|legal|management|leadership)", re.I)
-BLANK_LEFT = re.compile(r"\bfill[\s_-]*in\b|\[(?!redacted|\d+\])[^\[\]]{0,200}\](?!\()|\{\{|<[^<>]{0,40}(?:name|date|tool|insert|your)[^<>]{0,40}>"
-                        r"|_{3,}|\b(?:tbd|tba|todo|fixme|xxx+)\b|yyyy|yourdomain|#(?:ref!|name\?|value!|n/a)", re.I)
+BLANK_LEFT = re.compile(r"\bfill[\s_-]*in\b|[\[\]{}]|<[^<>]{0,40}(?:name|date|tool|insert|your)[^<>]{0,40}>"
+                        r"|_{3,}|\b(?:tbd|tba|tbc|todo|fixme|xxx+)\b|\bto be (?:confirmed|determined|decided)\b|\?{3}"
+                        r"|\bxx? (?:hours|days|weeks|months|people)\b|\bcan or cannot\b|yyyy|yourdomain|#(?:ref!|name\?|value!|n/a)", re.I)
+BRACKETS_OK = re.compile(r"\[(?:redacted|\d+)\]|\[[^\[\]]*\]\(", re.I)  # [redacted], [1] and [web links](...)
 
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 WRITTEN_DATE = re.compile(
@@ -45,18 +48,31 @@ DEADLINE = re.compile(r"(?:\bby|scheduled for|planned for|target(?: date)?(?: to
 OPEN_ENDED = re.compile(r"(?:next|valid|expir\w*|renew\w*|until|through)\b[^.]{0,40}$", re.I)
 NO_DATE_SET = re.compile(r"\bno (?:target |fixed |firm )?date\b|\bno plans?\b|not (?:planned|scheduled|on our roadmap)"
                          r"|\b(?:do not|don't) (?:plan|have a (?:date|plan))", re.I)
-PAST_CHECK = re.compile(r"\b(?:last|latest|most recent)\b[^.]{0,60}$", re.I)
+PAST_CHECK = re.compile(r"\b(?:last|latest|most recent|restored|tested|practiced)\b[^.]{0,100}$", re.I)
 
 YES_WITH_GAP = re.compile(
     r"^(?:no[.,;:]|not\b)|\bnot yet\b|\b(?:do|does|have|has|is|are)(?: not|n't) (?:currently|yet)\b|\bcurrently not\b"
     r"|\b(?:plan|plans|planning|aim|intend|hope) to\b|\b(?:is|are) planned\b|\bin progress\b|\bwork(?:ing)? (?:on it|towards?)\b"
     r"|\bwill be (?:enabled|added|implemented|rolled out|in place|set up|ready|completed|finished|fixed)\b"
-    r"|\bbeing (?:added|rolled out|built|set up|migrated)\b|\brolling out\b|\b(?:on|in) (?:the|our) roadmap\b|\bpartial(?:ly)?\b"
+    r"|\bbeing (?:added|rolled out|built|set up|migrated)\b|\brolling out\b|\b(?:on|in) (?:the|our) roadmap\b|\bpartially\b"
     r"|(?<!as )\bsoon\b(?! as)|\bnext (?:month|quarter|year)\b|\bsome of (?:our|the)\b"
     r"|\bmost (?:of|staff|engineers|systems|people|accounts|tools|servers|users|employees|services|data)\b"
-    r"|\b(?:encouraged|recommended)\b|\b(?:staff|engineers|employees|team)\b[^.]{0,40}\boptional\b"
+    r"|(?<!as )\b(?:encouraged|recommended)\b|\b(?:staff|engineers|employees|team)\b[^.]{0,40}\boptional\b"
     r"|\bstill (?:use[ds]?|shared?|allow(?:s|ed)?|rel(?:y|ies)|missing|manual)\b|\b(?:do not|don't) have (?:an?|this|one) (?!shared)"
-    r"|(?<!that )(?<!which )\b(?:is|are|was|were|has been|have been)(?: not|n't) (?:enabled|enforced|configured|set up|in place|available|tested|documented|implemented|required)\b", re.I)
+    r"|(?<!that )(?<!which )\b(?:is|are|was|were|has been|have been)(?: not|n't) (?:enabled|enforced|configured|set up|in place|available|tested|documented|implemented|required)\b"
+    r"|(?<!who )(?<!that )\b(?:(?:have|has)(?: not|n't| never)|never|nobody(?: has)?|no one(?: has)?) (?:yet |been )*"
+    r"(?:tested|restored|reviewed|practiced|started|finished|checked|trained|enabled|set up|done)\b", re.I)
+# Questions where a filled-in "yes" can still describe the gap itself.
+CAN = r"(?:^|[.;] )(?!(?:no|nobody|none|nothing|only)\b)[^.;]*\b(?:can|could) (?:still )?(?:be )?"
+YES_BUT = {key: re.compile(pattern, re.I) for key, pattern in {
+    "BKP-03": CAN + r"(?:delete|change|remove)|\bnothing stops\b|\bthe same (?:region|account)\b",
+    "LOG-02": CAN + r"(?:delete|change|remove|edit)(?![^.]*\bby (?:nobody|no one)\b)|\bnothing stops\b",
+    "CHG-04": CAN + r"reach\b|\b(?:are|use) the same\b|(?<!not )(?<!n't )(?<!never )\bshared?\b(?! no)",
+    "AI-03": r"\b(?:cannot|can't|can not) (?:turn|switch|opt|disable)\b",
+    "DATA-02": r"\b(?:not|n't|not yet) (?:cover|test)|\buntested\b"}.items()}
+COUNT = re.compile(r"\b(\d{1,6}) (?:out )?of (?:our |the )?(\d{1,6})\b", re.I)  # 3 of 20 laptops
+EVERYONE = {"OFF-03", "PRG-03", "PRG-04", "PRG-05", "DEV-01"}
+TOO_SMALL = re.compile(r"\btoo small\b|\b(?:do not|don't) need\b", re.I)
 EXCEPT = re.compile(r"\b(?:except|apart from|other than)\b", re.I)
 NAMES_A_GAP = re.compile(r"\b(?:not|no|except|missing|still|gaps?|lacks?|without|remaining|only|cannot)\b|n't", re.I)
 NOT_YES = re.compile(r"^(?:yes\b|(?:fully |already )(?:implemented|in place|done))", re.I)
@@ -81,6 +97,8 @@ CLAIM = re.compile(
     r"|\b(?:comply|complies|compliance) with (?=SOC|ISO|HIPAA|PCI|GDPR|HITRUST)", re.I)
 STANDARD = r"SOC ?[123]|ISO(?:/IEC)? ?\d{4,5}|PCI(?: DSS)?|HITRUST|FedRAMP|HIPAA|GDPR|CCPA"
 NAMED_REPORT = re.compile(rf"\b({STANDARD})\b(?:(?!{STANDARD})[^.;]){{0,25}}\b(?:report|certificate|attestation)\b", re.I)
+NOT_OURS = re.compile(r"\b(?:host|hosting|provider|supplier|vendor|aws|azure|google)(?:'s\b| (?:\w+ )?(?:is|are|has|have|holds?)\b)|\bcovered by\b", re.I)
+DISCLAIMER = re.compile(r"\bwe (?:are not|aren't|do not|don't|have not|haven't)\b", re.I)
 ISSUER = re.compile(r"\b(?:issued|signed|audited|assessed|certified) by (?!(?i:our|us|the|my|a|an|cto|ceo|coo|founder)\b)[A-Z]")
 # A "not" only cancels a claim when nothing but these words sits between them.
 NEGATED = re.compile(
@@ -91,16 +109,17 @@ NEGATED = re.compile(
 
 SECRET = re.compile(
     r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bsk[-_][\w-]{16,}|\bxox[a-z]-[\w-]{10,}|\bAIza[\w-]{30,}"
-    r"|-----BEGIN [A-Z ]*PRIVATE KEY|\beyJ[\w-]{8,}\.[\w-]{8,}|://[^\s/:@]+:[^\s/@]+@|[?&](?:token|key|sig|signature|password|x-amz-signature)="
-    r"|\b(?:password|passwd|pwd|passcode|passphrase|secret|api[ _-]?key|access[ _-]?key|token)s?[\"']?(?: is | ?[:=] ?)[\"']?"
-    r"(?!(?:sha|aes|rsa|tls|bcrypt|argon|pbkdf|hs|rs|oauth|1password)-?\d*|\d+[ -]?(?:min|hour|day|char|month|bit|week|sec|year))(?=\S*[\d!@#$%^&*])(?=\S*[a-z])\S{6,}", re.I)
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY|\beyJ[\w-]{8,}\.[\w-]{8,}|://[^\s/:@]*:[^\s/@]+@|\bhooks\.slack\.com/services/\w|\bAccountKey=|\b(?:glpat-|npm_|whsec_)\w{16,}|[?&](?:token|key|sig|signature|password|x-amz-signature)="
+    r"|\b(?:password|passwd|pass|pwd|pw|passcode|passphrase|secret|api[ _-]?key|access[ _-]?key|token)s?\b[\"']?(?: for [^.:=]{1,30}?)?(?: is\b| ?[:=]| - )[: ]*[\"']?"
+    r"(?!(?:sha|aes|rsa|tls|bcrypt|argon|pbkdf|hs|rs|oauth|1password)-?\d*|\d+[ -]?(?:min|hour|day|char|month|bit|week|sec|year))(?=\S*[\d!@#$%^&*])(?=\S*[a-z])\S{6,}"
+    r"|\b(?:admin|root|user(?:name)?) ?[/:] ?(?=\S*\d)(?=\S*[!@#$%^&*])\S{6,}", re.I)
 RANDOM_LOOKING = re.compile(  # case matters: long runs mixing small letters, capitals and digits, or long hex
     r"(?<![\w+/])(?=[a-zA-Z+/]*\d)(?=[0-9A-Z+/]*[a-z])(?=[0-9a-z+/]*[A-Z])(?:[0-9A-Za-z+]{32,}|[0-9A-Za-z+/]{40}(?![\w+/]))|\b[0-9a-f]{32,}\b")
 INTERNAL = re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b|\barn:aws|\.internal\b", re.I)
 RISKY_FILE = re.compile(r"(?:^|/)\.env|(?:^|/)id_(?:rsa|ed25519|ecdsa)|\.(?:pem|key|p12|pfx|ppk|kdbx|sql|dump|bak)$|credentials", re.I)
 
 USUALLY_APPLIES = {"ACC-01", "ACC-02", "ACC-04", "AUTH-01", "DATA-01", "DATA-02", "ENC-01", "ENC-02", "ENC-03", "BKP-01", "BKP-02",
-                   "LOG-01", "INC-01", "INC-03", "SUP-01", "OFF-01", "CHG-01", "DEL-01", "PRG-01", "PRG-02"}
+                   "LOG-01", "INC-01", "INC-03", "SUP-01", "OFF-01", "CHG-01", "DEL-01", "PRG-01", "PRG-02", "INC-05"}
 # (question, its statuses, other question, its status, why they clash)
 CLASHES = (
     ("AUTH-01", "yes", "ACC-02", "no", "MFA on every staff login, but staff share logins"),
@@ -224,8 +243,12 @@ def dates_in(text: str) -> list[tuple[int, date | None, date | None]]:
     return found
 
 
+def has_blank(text: str) -> bool:
+    return bool(BLANK_LEFT.search(BRACKETS_OK.sub("", text)))
+
+
 def no_proof(text: str) -> bool:
-    return text.lower().rstrip(".") in EMPTY_WORDS or bool(BLANK_LEFT.search(text))
+    return text.lower().rstrip(".") in EMPTY_WORDS or has_blank(text)
 
 
 def claim_is_backed(answer: str, proof: str, today: date) -> bool:
@@ -253,23 +276,27 @@ def check_rows(rows, today, _folder):
         first_seen.setdefault(row.key, row)
         if not row.status:
             add("status", "the status is blank or not one of: yes, partly, no, not_applicable.")
-        if (owner.lower().rstrip(".") in EMPTY_WORDS or BLANK_LEFT.search(owner) or NOT_A_PERSON.fullmatch(owner.rstrip("."))
+        if (owner.lower().rstrip(".") in EMPTY_WORDS or has_blank(owner) or NOT_A_PERSON.fullmatch(owner.rstrip("."))
                 or not re.search(r"[^\W\d]{2}", owner)):
             add("owner", "no person is named as owner.")
-        if BLANK_LEFT.search(answer):
+        if has_blank(answer):
             add("unfinished", "the answer still has a blank, bracket or placeholder in it.")
         elif len(re.findall(r"\w+", answer)) < 4:
             add("unfinished", "the answer is empty or too short to explain anything.")
         else:
             for message in check_wording(row, answer, today):
                 add("wording", message)
-        if row.status == "n/a" and row.key in USUALLY_APPLIES:
+        if row.status == "n/a" and (row.key in USUALLY_APPLIES or TOO_SMALL.search(answer)):
             add("not applicable", "this question applies to almost any company that hosts software. Check that it really doesn't apply.")
         for label, pattern in OVERPROMISES:
             if any(not NEGATED.search(answer[max(0, m.start() - 160):m.start()]) for m in pattern.finditer(answer)):
                 add("overpromise", f'wording like "{label}" is hard to prove. Say what you do instead.')
         claims = [m for m in CLAIM.finditer(answer) if not NEGATED.search(answer[max(0, m.start() - 160):m.start()])]
-        if claims and not claim_is_backed(answer, proof, today):
+        backed = claim_is_backed(answer, proof, today)
+        if row.key == "PRG-02" and row.status == "yes":
+            if not backed or NOT_OURS.search(answer):
+                add("overpromise", "a yes here needs your own report: its name, who issued it, its date and a proof file. A supplier's report doesn't count.")
+        elif claims and not backed and not (NOT_OURS.search(answer) and DISCLAIMER.search(answer)):
             add("overpromise", "claims certification or compliance without naming the report, who issued it, its date and a proof file.")
     return out, []
 
@@ -280,14 +307,21 @@ def check_wording(row, answer, today):
     if any(start is None for _, start, _, _ in dates):
         yield "a date in the answer can't be read safely. Write it as YYYY-MM-DD."
     real = [d for d in dates if d[1]]
+    if row.key == "INC-05" and row.status in ("yes", "no"):  # the one question where "no" is the good answer
+        if row.status == "no" and not re.search(r"\b(?:aware|know|known|found)\b", answer, re.I):
+            yield 'say what you checked and that you are "not aware of" an incident. Nobody can prove there was none.'
+        return
     if row.status == "yes":
+        counts = [(int(a), int(b)) for a, b in COUNT.findall(answer)]
         exception = EXCEPT.search(answer)
-        if (YES_WITH_GAP.search(answer) or any(start > today and not OPEN_ENDED.search(before) for _, start, _, before in real)
+        if (YES_WITH_GAP.search(answer) or row.key in YES_BUT and YES_BUT[row.key].search(answer)
+                or row.key in EVERYONE and any(a < b for a, b in counts) or row.key == "ACC-04" and any(a == b for a, b in counts)
+                or any(start > today and not OPEN_ENDED.search(before) for _, start, _, before in real)
                 or exception and not re.search(r"\b(?:no|nobody|none|not|only)\b", answer[:exception.start()].split(". ")[-1], re.I)):
             yield 'the status is "yes", but the answer reads like a gap or a plan.'
         limit = int(row.cells["fresh_days"]) if re.fullmatch(r"[0-9]{1,3}", row.cells["fresh_days"]) else 366
         if any(PAST_CHECK.search(before) and (today - end).days > limit for _, _, end, before in real):
-            yield "the answer says something was last done on a date older than its limit."
+            yield "the dates in the answer are older than this row's limit."
     elif row.status in ("no", "partly"):
         if row.status == "no" and NOT_YES.search(answer):
             yield 'the status is "no", but the answer says it\'s in place.'
@@ -306,7 +340,7 @@ def check_proof_dates(rows, today, _folder):
         day = iso_date(row.cells["proof_date"])
         limit = int(days) if re.fullmatch(r"[0-9]{1,3}", days) and 0 < int(days) <= 366 else None
         if no_proof(proof):
-            if row.status in ("yes", "partly", ""):
+            if row.status in ("yes", "partly", "") or (row.key, row.status) == ("INC-05", "no"):
                 out.append(Finding(row, "proof", "no proof file is named."))
             continue
         for name in {n.lower().replace("\\", "/").removeprefix("./") for n in split_files(row)}:
@@ -371,11 +405,19 @@ def check_clashes(rows, _today, _folder):
             skipped.append(f"{key_a} with {key_b}")
         out += [Finding(a, "clash", f"doesn't fit with row {b.number} ({key_b}): {why}.")
                 for a, b in pairs if a.status in statuses.split() and b.status == status_b]
-    note = f"{len(skipped)} of {len(CLASHES)} comparisons between answers, because a question or its status is missing: {', '.join(skipped)}."
-    return out, [note] if skipped else []
+    notes = [f"{len(skipped)} of {len(CLASHES)} comparisons between answers: a question is missing, or its status isn't clear."] if skipped else []
+    return out, notes
 
 
-CHECKS = (("answers", check_rows), ("proof dates", check_proof_dates), ("proof files", check_proof_files), ("comparisons", check_clashes))
+def check_library(rows, _today, _folder):
+    with LIBRARY.open(encoding="utf-8", newline="") as handle:
+        library = [item["question_id"] for item in csv.DictReader(handle)]
+    gone = [key for key in library if key not in {row.key for row in rows}]
+    return [], [f"{len(gone)} of the library's {len(library)} questions aren't in this file: {', '.join(gone)}."] if gone else []
+
+
+CHECKS = (("answers", check_rows), ("proof dates", check_proof_dates), ("proof files", check_proof_files), ("comparisons", check_clashes),
+          ("library questions", check_library))
 
 
 def run_checks(rows, today, folder=None, notes=(), checks=CHECKS) -> tuple[list[Finding], list[str]]:

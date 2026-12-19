@@ -48,7 +48,8 @@ Result: 15 problem(s) in 10 of 14 answers, and some things couldn't be checked.
 
 Couldn't check:
   - Row 12: the proof is a web link, and this tool doesn't go online.
-  - 13 of 15 comparisons between answers, because a question or its status is missing: ACC-03 with ACC-01, OFF-02 with OFF-01, BKP-03 with BKP-01, BKP-04 with BKP-02, LOG-02 with LOG-01, LOG-03 with LOG-01, INC-02 with INC-01, DATA-04 with SUP-01, SUP-03 with SUP-01, CHG-02 with CHG-01, AI-02 with AI-01, AI-03 with AI-01, AI-04 with AI-01.
+  - 13 of 15 comparisons between answers: a question is missing, or its status isn't clear.
+  - 43 of the library's 57 questions aren't in this file: ACC-03, ACC-04, AUTH-02, AUTH-03, DATA-01, DATA-02, DATA-03, DATA-04, ENC-04, DEV-01, DEV-02, BKP-03, BKP-04, BKP-05, LOG-02, LOG-03, LOG-04, INC-02, INC-03, INC-04, INC-05, SUP-02, SUP-03, OFF-02, OFF-03, CHG-02, CHG-03, CHG-04, CHG-05, AI-01, AI-02, AI-03, AI-04, DEL-01, DEL-02, DEL-03, PRG-01, PRG-03, PRG-04, PRG-05, PRG-06, PRG-07, PRG-08.
 """ + NEVER
 # 413 days: 2025-11-01 to 2026-11-01 is 365, plus 48 more to 2026-12-19 (29 left in November + 19).
 
@@ -75,6 +76,11 @@ yes|We don\u2019t claim that we are HIPAA compliant.
 yes|Each server has a valid TLS certificate from our provider.
 yes|We read our host's SOC 2 report on 2026-11-01.
 yes|Our host is SOC 2 certified under a SOC 2 report issued by Example Auditors on 2026-05-01.
+yes|Our hosting provider is ISO 27001 certified. We are not.
+yes|We use TLS everywhere, as recommended by our host.
+yes|We keep a partial index of search terms.
+yes|A leaver who has not finished training loses access.
+yes|The plan was updated in May 2026 [1] by the CTO. [redacted]
 yes|Passwords: minimum 12 characters, checked against leaked lists.
 yes|The token is SHA256 hashed before it is stored.
 yes|We run version 18.2.26 of the framework on every server.
@@ -96,6 +102,13 @@ unfinished|the answer still|yes|Uses [FILL IN: tool] in production today.
 unfinished|the answer still|yes|Uses FILL IN: tool in production today.
 unfinished|the answer still|yes|We keep it in <tool name> for all staff.
 unfinished|the answer still|yes|The list is kept in TBD by our CTO.
+unfinished|the answer still|yes|The list is kept in TBC by our CTO.
+unfinished|the answer still|yes|The place is to be confirmed by our CTO.
+unfinished|the answer still|yes|We keep it in ??? for all our staff.
+unfinished|the answer still|yes|We keep the logs for XX days in one place.
+unfinished|the answer still|yes|We use {tool name} for all our staff.
+unfinished|the answer still|yes|The list is kept in tool or document]. It covers all servers.
+unfinished|the answer still|yes|An admin can or cannot delete them, because of a lock.
 unfinished|the answer still|yes|The last check was on YYYY-MM-DD by the CTO.
 unfinished|the answer still|yes|Write to security@yourdomain.com with any report.
 unfinished|the answer still|yes|We keep the list in #REF! for staff.
@@ -106,11 +119,18 @@ wording|the status is "yes"|yes|No, we are still looking for a tool.
 wording|the status is "yes"|yes|MFA will be enabled for all staff shortly.
 wording|the status is "yes"|yes|Most staff use MFA on their accounts.
 wording|the status is "yes"|yes|All admins use MFA except the old server.
+wording|the status is "yes"|yes|Our team has not yet looked at this.
+wording|the status is "yes"|yes|The move to individual logins is in progress.
+wording|the status is "yes"|yes|MFA is encouraged for all of our people.
+wording|the status is "yes"|yes|We haven't tested a restore.
+wording|the status is "yes"|yes|Nobody has tested a restore.
+wording|the status is "yes"|yes|We have never restored a backup but it should work.
 wording|the status is "yes"|yes|MFA for staff is optional on email.
 wording|the status is "yes"|yes|The first test is set for 2027-02-01 with staff.
 wording|the status is "yes"|yes|MFA isn't enforced on the support tool.
 wording|the status is "yes"|yes|One shared login is still used by three people.
-wording|the answer says something was last done|yes|The last restore test was on 2024-02-01 and it worked.
+wording|the dates in the answer|yes|The last restore test was on 2024-02-01 and it worked.
+wording|the dates in the answer|yes|We restored the main database into a test system on 2023-05-01.
 wording|the status is "no"|no|Yes, this is in place. Reviewed until 2027-01-01.
 wording|the status is "partly"|partly|Our main database is covered. Target date: 2027-02-01.
 wording|there is no future target|no|We don't have this and it isn't a concern.
@@ -124,6 +144,7 @@ overpromise|wording like "zero risk"|yes|There is zero risk of data loss.
 overpromise|wording like "unhackable"|yes|Our data cannot be hacked by anyone outside.
 overpromise|wording like "bank-level|yes|We use military-grade encryption for all files.
 overpromise|wording like "state|yes|We use state-of-the-art encryption for all files.
+overpromise|wording like "state|yes|We run world-class security on all our servers.
 overpromise|wording like "guarantee"|yes|We guarantee that your data stays private.
 overpromise|wording like "always"|yes|Our platform is always available to customers.
 overpromise|wording like "never"|yes|We have never had a security incident.
@@ -141,12 +162,18 @@ overpromise|claims|not_applicable|We are SOC 2 certified under a SOC 2 report is
 overpromise|claims|yes|We are \uff43ertified and it is great.
 overpromise|claims|yes|We are SOC 2 certified under a SOC 2 report issued by Our CTO on 2026-05-01.
 overpromise|claims|yes|We are SOC 2 certified under a SOC 2 report issued by Example Auditors.
-possible secret|a cell looks|yes|Log in to the server with password: hunter2 please.
-possible secret|a cell looks|yes|The key is AKIAABCDEFGHIJKLMNOP for the bucket.
-possible secret|a cell looks|yes|Use postgres://app:s3cr3t@db.example.com/main to connect here.
-possible secret|a cell looks|yes|The value q9Zt4Lm2Xc7Vb1Np6Rk8Ws3Yd5Hf0JgA opens the vault.
 internal detail|the answer shows|yes|The database sits at 10.0.4.12 behind the firewall.
 """.strip().splitlines()
+
+
+# One made-up example of each kind of secret, joined here so nobody mistakes this file for a leak.
+A, B = "abcdEFGH1234", "ijklMNOP5678"
+SECRETS = [
+    "AKIA" + "ABCDEFGHIJKLMNOP", "ASIA" + "ABCDEFGHIJKLMNOP", "ghp_" + A + B, "github_pat_" + A + B, "sk-" + A + B, "xoxb-" + A, "AIza" + A + B + A,
+    "-----BEGIN RSA " + "PRIVATE KEY", "eyJ" + A + "." + B, "https://example.com/a?token=" + A, "glpat-" + A + B, "npm_" + A + B, "whsec_" + A + B,
+    "https://hooks.slack" + ".com/services/T0/B0/x", "AccountKey=" + A, "postgres://app:pw@db.example.com", "redis://:pw@cache.example.com",
+    "password: hunter2", "Password is: Summer2026!", "The password for the portal is Summer2026!", "Password - Summer2026!", "pass: Summer2026!",
+    "pw: Summer2026!", "api key = x9-demo", "passphrase is tulip-77", "admin / Summer2026!", "admin:Summer2026!", A + B + A, "0f" * 20]
 
 
 class Case(unittest.TestCase):
@@ -185,13 +212,16 @@ class Report(Case):
         self.assertEqual((done.stdout, done.stderr, done.returncode), (DEMO_REPORT, "", 1))
 
     def test_best_result_is_modest(self):
-        keys = sorted({k for clash in check.CLASHES for k in (clash[0], clash[2])})
+        with check.LIBRARY.open(encoding="utf-8", newline="") as handle:
+            keys = [item["question_id"] for item in csv.DictReader(handle)]
+        special = {"INC-05": {"status": "no", "answer": "We are not aware of any incident in that time."},
+                   "PRG-02": {"answer": "We hold our own SOC 2 Type 2 report, issued by Example Auditors, for 2025-07-01 to 2026-06-30."}}
         for index in range(len(keys)):
             (self.proof / f"{index}.txt").write_text("demo\n")
-        code, out, _ = self.run_csv(*[row(question_id=k, proof_file=f"{i}.txt") for i, k in enumerate(keys)])
-        self.assertEqual(out, "Answers read: 24. Proof age counted up to 2026-12-19.\n\n"
+        code, out, _ = self.run_csv(*[row(question_id=k, proof_file=f"{i}.txt", **special.get(k, {})) for i, k in enumerate(keys)])
+        self.assertEqual(out, "Answers read: 57. Proof age counted up to 2026-12-19.\n\n"
                               "Result: no problems found by these checks.\n" + NEVER)
-        self.assertEqual((code, len(keys)), (0, 24))
+        self.assertEqual((code, len(keys)), (0, 57))
         self.assertIsNone(re.search(r"\b(?:secure|ready|pass(?:ed)?|compliant|all clear)\b", out, re.I))
 
     def test_skipped_checks_are_named_and_exit_2(self):
@@ -199,7 +229,17 @@ class Report(Case):
         self.assertEqual(code, 2)
         self.assertIn("Result: no problems found by these checks, but some things couldn't be checked.\n", out)
         self.assertIn("  - Proof files: no --proof-dir was given, so nothing shows that they exist.\n", out)
-        self.assertIn("  - 15 of 15 comparisons between answers", out)
+        self.assertIn("  - 15 of 15 comparisons between answers: a question is missing, or its status isn't clear.\n", out)
+        self.assertIn("  - 56 of the library's 57 questions aren't in this file: ACC-02, ", out)
+
+    def test_without_as_of_proof_ages_from_the_real_day(self):
+        for age, code in ((90, 2), (91, 1)):
+            day = date.fromordinal(date.today().toordinal() - age)
+            (self.tmp / "in.csv").write_text(",".join(HEADER) + "\n" + ",".join(row(proof_date=str(day))))
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(check.main(["--csv", str(self.tmp / "in.csv"), "--proof-dir", str(self.proof)]), code)
+            self.assertEqual("the proof is 91 days old" in out.getvalue(), age == 91)
 
     def test_missing_proof_folder_keeps_other_findings(self):
         (self.proof / "a.txt").unlink()
@@ -261,6 +301,53 @@ class Wording(Case):
                 self.assertEqual([f[:2] for f in found], [(2, name)])
                 self.assertTrue(found[0][2].startswith(start), found)
 
+    def test_each_kind_of_secret_and_risky_file(self):
+        for text in SECRETS:
+            found = self.problems(row(answer=f"We keep the note here {text} for our staff."))
+            self.assertEqual([f[1] for f in found], ["possible secret"], text)
+        for name in (".env", "a.pem", "a.key", "a.p12", "a.pfx", "a.ppk", "a.kdbx", "a.sql", "a.dump", "a.bak", "credentials.json"):
+            self.assertEqual([f[1] for f in self.problems(row(proof_file=name), proof=False)], ["possible secret"], name)
+
+    def test_yes_that_describes_the_gap_itself(self):
+        for key, good, bad in (
+                ("BKP-03", "An admin of our main account can't delete them, because of a lock.", "An admin of our main account can delete them."),
+                ("BKP-03", "No admin of our main account can delete them.", "Backups are in the same region as production."),
+                ("LOG-02", "They can be deleted or changed by nobody on our staff.", "They can be deleted or changed by any engineer."),
+                ("CHG-04", "No test system can reach the live database.", "From a test system you can reach the live database."),
+                ("CHG-04", "Test and production do not share keys.", "Their passwords and keys are the same."),
+                ("CHG-04", "Test and production use separate accounts.", "Test and production share one account."),
+                ("AI-03", "A customer can turn them all off in settings.", "A customer cannot turn them off today."),
+                ("DATA-02", "The test covered files, search and exports.", "The test does not cover files or exports."),
+                ("OFF-03", "We manage 20 of our 20 laptops in one tool.", "We manage 3 of our 20 laptops in one tool."),
+                ("ACC-04", "Access is open to 3 of our 20 staff.", "Access is open to 20 of our 20 staff.")):
+            self.assertEqual(self.problems(row(question_id=key, answer=good)), [], good)
+            self.assertEqual(self.problems(row(question_id=key, answer=bad)), [(2, "wording", 'the status is "yes", but the answer reads like a gap or a plan.')], bad)
+
+    def test_date_limits_to_the_day(self):
+        today = date(2026, 12, 19)
+        for text, offset, bad in (("The change went live on {}.", 0, False), ("The change goes live on {}.", 1, True),
+                                  ("The last restore test was on {}.", -90, False), ("The last restore test was on {}.", -91, True)):
+            answer = text.format(date.fromordinal(today.toordinal() + offset))
+            self.assertEqual([f[1] for f in self.problems(row(answer=answer))], ["wording"] if bad else [], answer)
+
+    def test_own_report_question(self):
+        own = "We hold our own SOC 2 Type 2 report, issued by Example Auditors, for 2025-07-01 to 2026-06-30."
+        self.assertEqual(self.problems(row(question_id="PRG-02", answer=own)), [])
+        for answer in ("We are covered by our host's SOC 2 report issued by Example Auditors on 2026-05-01.",
+                       "Our hosting provider has a SOC 2 report issued by Example Auditors on 2026-05-01.",
+                       "SOC 2 Type II, report available under NDA to customers."):
+            found = self.problems(row(question_id="PRG-02", answer=answer))
+            self.assertEqual([f[1] for f in found], ["overpromise"], answer)
+            self.assertTrue(found[0][2].startswith("a yes here needs your own report"))
+        self.assertEqual(self.problems(row(question_id="PRG-02", status="no", answer="Our host has its own report, we do not. No date set yet.")), [])
+
+    def test_incident_history_is_the_question_where_no_is_good(self):
+        good = row(question_id="INC-05", status="no", answer="No. We are not aware of any incident that exposed customer data.")
+        self.assertEqual(self.problems(good), [])
+        self.assertEqual([f[1] for f in self.problems(good[:4] + ["", "", "90"])], ["proof"])
+        self.assertEqual([f[1] for f in self.problems(row(question_id="INC-05", status="no", answer="We have had no breaches."))], ["wording"])
+        self.assertEqual(self.problems(row(question_id="INC-05", answer="On 2026-03-01 one export was sent to the wrong person.")), [])
+
     def test_dates_nobody_can_read_safely(self):
         for text in ("03/04/2027", "2027-02-30"):
             found = [f[2] for f in self.problems(row(status="no", answer=f"Not today. We will finish by {text} at the latest."))]
@@ -285,6 +372,7 @@ class Cells(Case):
 
     def test_not_applicable_on_a_basic_question(self):
         self.assertEqual([f[1] for f in self.problems(row(question_id="INC-01", status="n/a"))], ["not applicable"])
+        self.assertEqual([f[1] for f in self.problems(row(question_id="ACC-03", status="n/a", answer="We are too small to need this."))], ["not applicable"])
 
     def test_owner_must_be_a_person_or_single_role(self):
         for text in ("", "TBD", "?", "the team", "Engineering team", "Everyone", "all", "IT", "[FILL IN: name]", "n/a", "7"):
@@ -405,8 +493,8 @@ class Library(Case):
     def test_blank_library_gets_findings_on_every_row(self):
         rows, _ = check.load_rows(self.path)
         findings, _ = check.run_checks(rows, TODAY)
-        self.assertEqual((len(rows), len({r.key for r in rows})), (50, 50))
-        self.assertEqual(len(findings), 200)  # 50 rows x 4: status, answer, owner, proof
+        self.assertEqual((len(rows), len({r.key for r in rows})), (57, 57))
+        self.assertEqual(len(findings), 228)  # 57 rows x 4: status, answer, owner, proof
 
     def test_patterns_never_read_as_already_true(self):
         for item in self.rows:
@@ -422,6 +510,6 @@ class Library(Case):
         for item in self.rows:
             for status, column in (("yes", "pattern_yes"), ("partly", "pattern_partly"), ("no", "pattern_no_plan")):
                 names = [f[1] for f in self.problems(row(question_id=item["question_id"], status=status, answer=item[column]))]
-                self.assertEqual(names, ["unfinished"], item["question_id"])
+                self.assertIn("unfinished", names, item["question_id"])
         ids = {item["question_id"] for item in self.rows}
         self.assertLessEqual({k for c in check.CLASHES for k in (c[0], c[2])} | check.USUALLY_APPLIES, ids)

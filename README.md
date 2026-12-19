@@ -1,14 +1,14 @@
-<a href="https://slashdev.io/playbooks/soc2-enterprise-security-reviews-ai-products"><img src="assets/banner.jpg" alt="Answer a customer security questionnaire: 50 common questions, 10 gaps to fix first, 2 one-page templates and an offline answer checker. By Slashdev" width="100%"></a>
+<a href="https://slashdev.io/playbooks/soc2-enterprise-security-reviews-ai-products"><img src="assets/banner.jpg" alt="Answer a customer security questionnaire: 57 common questions, 10 gaps to fix first, 2 one-page templates and an offline answer checker. By Slashdev" width="100%"></a>
 
 # How to answer a customer security questionnaire at a small software company
 
 **Answer only what is true today, name one owner for each answer, back every "yes" with dated proof, and give every "no" a plan or an honest "no date yet".** To do it quickly, write each answer once in a library you keep, then copy from it for the next customer.
 
-This kit is for a founder or head of engineering with no security team. You get [50 common questions](#the-50-question-library) with starter wording for "yes", "partly" and "no", a [fix-first plan](#fix-first-10-gaps-that-block-deals), a [one-page security summary](templates/security-summary.md), a [one-page incident plan](templates/incident-plan.md), and a small offline [checker](#check-your-answers) that looks for common mistakes. If you sell an AI product, our playbook on [what large buyers' security teams ask AI companies](https://slashdev.io/playbooks/soc2-enterprise-security-reviews-ai-products) goes deeper on that part.
+This kit is for a founder or head of engineering with no security team. You get [57 common questions](#the-57-question-library) with starter wording for "yes", "partly" and "no", a [fix-first plan](#fix-first-10-gaps-that-block-deals), a [one-page security summary](templates/security-summary.md), a [one-page incident plan](templates/incident-plan.md), and a small offline [checker](#check-your-answers) that looks for common mistakes. If you sell an AI product, our playbook on [what large buyers' security teams ask AI companies](https://slashdev.io/playbooks/soc2-enterprise-security-reviews-ai-products) goes deeper on that part.
 
 *General information, not legal or audit advice. Slashdev isn't an auditor.*
 
-**On this page:** [What to do this week](#what-to-do-this-week) · [The library](#the-50-question-library) · [Saying no](#how-to-say-no-well) · [Fix first](#fix-first-10-gaps-that-block-deals) · [Never send](#what-never-to-send) · [Checker](#check-your-answers) · [SOC 2 and ISO 27001](#before-you-pay-for-a-soc-2-or-iso-27001-project) · [Questions](#common-questions) · [Testing](#how-we-wrote-and-tested-this)
+**On this page:** [What to do this week](#what-to-do-this-week) · [The library](#the-57-question-library) · [Saying no](#how-to-say-no-well) · [Fix first](#fix-first-10-gaps-that-block-deals) · [Never send](#what-never-to-send) · [Checker](#check-your-answers) · [SOC 2 and ISO 27001](#before-you-pay-for-a-soc-2-or-iso-27001-project) · [Questions](#common-questions) · [Testing](#how-we-wrote-and-tested-this)
 
 ---
 
@@ -17,19 +17,21 @@ This kit is for a founder or head of engineering with no security team. You get 
 <img src="assets/review-steps.jpg" alt="Four steps to an honest answer. 1: pick yes, partly or no, with one person's name on each. 2: attach a dated file for each yes, with names, IDs and secrets hidden. 3: run the checker and have a second person read it all. 4: send it with your one-page summary and keep a copy." width="100%">
 
 1. **Ask two questions first.** When do they need it, and will they accept a one-page summary with your standard answers instead of their own spreadsheet? Some will. If not, ask which questions could stop the deal.
-2. **Copy the library** to a private folder outside this repo and keep every row. For each question, pick "yes", "partly" or "no", and put one person's name on it.
+2. **Copy the library** to a private folder outside this repo and keep every row. Work in an .xlsx file, so dates and columns survive, and export a CSV only at the end. For each question, pick "yes", "partly" or "no", and put one person's name on it.
 3. **Fill the blanks with facts.** If you have to ask "do we really do that?", go and look. A "yes" that covers only some systems is a "partly".
 4. **Collect proof in one folder**, with a date on each file. Hide anything that shouldn't leave the company ([list below](#what-never-to-send)).
 5. **Run the checker**, then have a second person read every answer and open every proof file.
 6. **Send the answers with your summary**, and keep a copy of exactly what you sent. The customer may treat it as a promise, so have a lawyer look if it becomes part of the contract.
 
-Next time, start at step 4: refresh the old proof and copy the answers.
+**Next time,** check that each answer is still true, refresh its proof, then run the checker again.
 
 ---
 
-## The 50-question library
+## The 57-question library
 
 Open [`templates/answer-library.csv`](templates/answer-library.csv) in any spreadsheet. The questions are in our own words, not copied from any questionnaire. Yours will be worded differently, so match by meaning.
+
+**Check which way each question points before you copy a "yes" or "no".** In our library "yes" is the good answer, except for INC-05, which asks about past incidents. A customer may ask "Do you use real data in testing?" where we ask if you keep it out. Then your "yes" becomes their "no".
 
 | Topic | Questions | What the customer wants to know |
 |---|---:|---|
@@ -37,7 +39,8 @@ Open [`templates/answer-library.csv`](templates/answer-library.csv) in any sprea
 | Sign-in | 3 | Would one stolen password be enough? |
 | Data storage | 4 | Where is our data, and could another customer see it? |
 | Encryption | 4 | Can a stolen copy be read? |
-| Backups | 4 | Have you proved you can recover? |
+| Devices and servers | 2 | Are your machines protected and updated? |
+| Backups | 5 | Have you proved you can recover? |
 | Logging | 4 | Could you tell what happened? |
 | Incident response | 5 | Do you have a plan, and will you tell us? |
 | Suppliers | 3 | Who else gets our data? |
@@ -45,15 +48,15 @@ Open [`templates/answer-library.csv`](templates/answer-library.csv) in any sprea
 | Code changes | 5 | Can one person break or change the live product? |
 | AI use | 4 | Does our data go to AI companies? |
 | Deletion | 3 | If we leave, does our data go? |
-| Security program | 4 | Who is in charge, and has anyone outside tested you? |
+| Security program | 8 | Who is in charge, who tested you, and are you insured? |
 
-Each row explains what the customer is really asking, gives a pattern for each answer, and says what proof to attach, who could own it and how many days the proof stays fresh. Those day counts are our suggestion. Change them if your customer asks for something else.
+Each row says what the customer is really asking, what proof to attach, who could own it and how many days the proof stays fresh (our suggestion).
 
 **Every fact is a blank.** Here is the "yes" pattern for testing backups:
 
-> Yes. We restored [FILL IN: database and files] into [FILL IN: separate test system] on [FILL IN: YYYY-MM-DD]. It took [FILL IN: time]. We checked the result by [FILL IN: row counts, opening files, signing in].
+> Yes. We restored our newest database backup and [FILL IN: files] into [FILL IN: separate test system] on [FILL IN: YYYY-MM-DD]. It worked and took [FILL IN: time]. We checked the result by [FILL IN: row counts, opening files, signing in].
 
-If you can't fill a blank, your answer isn't "yes" yet. Use "partly" and say what's missing.
+We worded each "yes" for the good case only. If you have to change the words around a blank to make them true, your answer is "partly" or "no".
 
 **Proof has to prove the answer.** A policy says what should happen. A setting shows what's switched on. A dated record shows that it happened. For "do you test restores?", only the record is enough.
 
@@ -84,7 +87,7 @@ This order is our judgment, not a statistic. Your customer's list comes first if
 
 <img src="assets/fix-first.jpg" alt="The 10 gaps in four groups. Sign-in: require MFA, end shared logins, close leavers' access. Customer data: test a restore, keep customers apart, test deletion. Code and AI: move keys out of code, require approval, list AI tools. Paperwork: write the incident plan and list every supplier with customer data." width="100%">
 
-1. **MFA is optional for staff.** Make it required on email, cloud, code, admin tools and the password manager. Prefer passkeys or hardware keys, then authenticator apps. Keep text-message codes as a last resort.
+1. **MFA is optional for staff.** Require it on email, cloud, code, admin tools and the password manager. Prefer passkeys or hardware keys, then authenticator apps. Keep text-message codes as a last resort.
 2. **People share production logins.** Give each person their own. Lock away the emergency login, limit who can use it, and write down each use.
 3. **Nobody has tested a restore.** Restore a recent backup into a separate system, time it, check the data, and save the notes.
 4. **You can't show that customers are kept apart.** Write one page on how it works. Add an automatic test that signs in as one customer, asks for another's data and must be refused. Cover files, search and exports too.
@@ -148,22 +151,23 @@ Couldn't check:
   - Row 12: the proof is a web link, and this tool doesn't go online.
 ```
 
-We left out two things here: a note that 13 of 15 comparisons between answers couldn't run on this short file, and the closing lines about what the tool never checks.
+We left out the list of library questions missing from this short file, a note about comparisons that couldn't run, and the closing lines about what the tool never checks.
 
-For your own answers, save the spreadsheet as "CSV UTF-8" and run:
+For your own answers, export the finished spreadsheet as "CSV UTF-8" and run:
 
 ```bash
 python3 checker/check.py --csv path/to/my-answers.csv --proof-dir path/to/my-proof
 ```
 
-Keep the question IDs and column names. For more than one proof file, put a semicolon between the names. Use the spreadsheet's text format for dates, so `2026-12-01` doesn't turn into `12/1/2026`.
+Keep the question IDs and column names. For more than one proof file, put a semicolon between the names. Format the date columns as text, so `2026-12-01` doesn't turn into `12/1/2026`.
 
 | It looks for | For example |
 |---|---|
 | Unfinished answers | A blank left in, a one-word answer, no owner, or "the team" as owner |
 | Weak proof | None named, missing, empty, too old, dated in the future, or one file used for more than three answers |
 | Wording that doesn't fit | "Yes" for something planned, "partly" without what's missing, "no" without a date, or a date that has passed |
-| Promises you can't prove | "100% secure", "bank-level", "never been breached", or "certified" without a named report, issuer, date and proof file |
+| Promises you can't prove | "100% secure", "bank-level", "never been breached", or "certified" without a named report, issuer, date and proof file. A supplier's report doesn't count as yours |
+| Missing questions | Any library question that isn't in your file |
 | Answers that clash | "Yes, we test restores" with "no, we have no automatic backups" |
 | Secrets | Text that looks like a password or key. It tells you the row and doesn't print the text |
 
@@ -176,7 +180,7 @@ Keep the question IDs and column names. For more than one proof file, put a semi
 Both involve an outside firm looking at your company, and both take money and your team's time. Ask these first:
 
 1. **Which deals are waiting for it?** Ask each customer if a clear summary, good proof and a call are enough for now.
-2. **Which one do they want, and which type?** Get it in writing.
+2. **Which one do they want, and which type?** A SOC 2 Type 1 report looks at one point in time. Type 2 looks at a period. Get the answer in writing.
 3. **What will it cover?** Decide which products, systems and people are included before you ask for a price.
 4. **What does two years cost?** Add the audit firm, any software, any testing and your team's hours.
 5. **Who does the work after the audit?** Access reviews, restore tests and supplier checks keep going.
@@ -207,10 +211,10 @@ Ask a lawyer. It depends on your contracts and on the law where you and your cus
 ## How we wrote and tested this
 
 - **The guide, library and templates are our own judgment.** We didn't survey buyers or audit firms, and a customer may want something else.
-- **The checker has 27 automated tests.** They cover the exact demo report, honest sentences that must not be flagged, risky ones that must be, odd spreadsheets, dates, and proof files outside the folder. They passed on a Mac with Python 3.10, 3.12 and 3.14. We didn't run it on Windows or Linux, or with files saved by Excel or Google Sheets.
-- **We broke the checker on purpose in 79 small ways**, one at a time. The tests failed each time. Ten of those breaks got past an earlier version of the tests, so we added to them.
-- **It misses things.** A false answer in plain words, such as "We test restores every month", gets no finding if a fresh file is named. So do proof that has nothing to do with the question, a password made only of letters, clashes outside our 15 pairs, and claims worded in ways we didn't think of.
-- **It raises false alarms too.** A long file fingerprint can look like a key, and a careful answer with an exception in it can look like a gap. Read the row and decide.
+- **The checker has 33 automated tests.** They cover the exact demo report, honest and risky sentences, made-up secrets, odd spreadsheets, dates and proof files. They passed on a Mac with Python 3.10, 3.12 and 3.14. We haven't tried Windows, Linux, or files saved by Excel or Google Sheets.
+- **The tests don't cover every word it knows.** We ran 358 copies of the checker, each with one small change, mostly one word dropped from a list. The tests noticed 98 of them. So treat the word lists as examples, not as proof that a mistake would be caught.
+- **It misses a lot.** It can't spot a false answer in plain words, such as "We test restores every month", if a fresh file is named. It also misses proof about something else, "MFA is available to staff who want it", "Access is closed within 90 days", clashes outside our 15 pairs, blanks typed as "..." or in round brackets, PINs, and passwords made only of letters.
+- **It raises false alarms too.** A code commit number can look like a key, and a careful answer with an exception in it can look like a gap. Read the row and decide.
 
 Run the tests with `python3 -m unittest discover -s checker`. **Found a mistake?** [Tell us](CONTRIBUTING.md), without real answers or customer names.
 

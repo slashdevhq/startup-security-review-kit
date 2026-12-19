@@ -26,7 +26,7 @@ If you aren't sure, pick the higher one.
 
 1. **Start a private timeline** in [FILL IN: place]. Write down who did what, and when. If chat or email may be affected, use [FILL IN: other channel].
 2. **Stop the damage and save evidence together.** Copy logs and take snapshots before you wipe, rebuild or restart anything. If data is still leaking, stop the leak first and write down what you changed.
-3. **Close the way in.** Disable the account, replace the key, or cut off the affected system.
+3. **Close the way in.** Disable the account, end all its active sessions, and revoke its tokens and app connections. A new password alone may leave an intruder signed in. Replace leaked keys, or cut off the affected system.
 4. **Work out what was touched.** Which systems, which customers, what data, and from when to when. Write "not known yet" where that's true.
 5. **Call the lawyer and insurer** before anyone outside the company gets a statement.
 
