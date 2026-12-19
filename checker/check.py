@@ -50,8 +50,10 @@ NO_DATE_SET = re.compile(r"\bno (?:target |fixed |firm )?date\b|\bno plans?\b|no
                          r"|\b(?:do not|don't) (?:plan|have a (?:date|plan))", re.I)
 PAST_CHECK = re.compile(r"\b(?:last|latest|most recent|restored|tested|practiced)\b[^.]{0,100}$", re.I)
 
+# "No" needs a pause after it: "No customer data is kept here" can be a true yes.
+FIRST_WORD = re.compile(r"\W*(?:(?P<yes>yes\b)|(?P<partly>part(?:ly|ially)\b)|(?P<no>no(?: ?[.,;:!-]| we\b|$)|not (?:today|yet|currently)\b))", re.I)
 YES_WITH_GAP = re.compile(
-    r"^(?:no[.,;:]|not\b)|\bnot yet\b|\b(?:do|does|have|has|is|are)(?: not|n't) (?:currently|yet)\b|\bcurrently not\b"
+    r"^not\b|\bnot yet\b|\b(?:do|does|have|has|is|are)(?: not|n't) (?:currently|yet)\b|\bcurrently not\b"
     r"|\b(?:plan|plans|planning|aim|intend|hope) to\b|\b(?:is|are) planned\b|\bin progress\b|\bwork(?:ing)? (?:on it|towards?)\b"
     r"|\bwill be (?:enabled|added|implemented|rolled out|in place|set up|ready|completed|finished|fixed)\b"
     r"|\bbeing (?:added|rolled out|built|set up|migrated)\b|\brolling out\b|\b(?:on|in) (?:the|our) roadmap\b|\bpartially\b"
@@ -74,8 +76,8 @@ COUNT = re.compile(r"\b(\d{1,6}) (?:out )?of (?:our |the )?(\d{1,6})\b", re.I)  
 EVERYONE = {"OFF-03", "PRG-03", "PRG-04", "PRG-05", "DEV-01"}
 TOO_SMALL = re.compile(r"\btoo small\b|\b(?:do not|don't) need\b", re.I)
 EXCEPT = re.compile(r"\b(?:except|apart from|other than)\b", re.I)
-NAMES_A_GAP = re.compile(r"\b(?:not|no|except|missing|still|gaps?|lacks?|without|remaining|only|cannot)\b|n't", re.I)
-NOT_YES = re.compile(r"^(?:yes\b|(?:fully |already )(?:implemented|in place|done))", re.I)
+NAMES_A_GAP = re.compile(r"\b(?:not|no|except|missing|still|gaps?|lacks?|without|remain(?:s|ing)?|only|cannot)\b|n't", re.I)
+NOT_YES = re.compile(r"^(?:fully |already )(?:implemented|in place|done)", re.I)
 
 OVERPROMISES = [(label, re.compile(pattern, re.I)) for label, pattern in (
     ("100% secure", r"\b100 ?(?:%|percent) (?:secure|safe|protected|uptime|reliable)\b"),
@@ -307,6 +309,10 @@ def check_wording(row, answer, today):
     if any(start is None for _, start, _, _ in dates):
         yield "a date in the answer can't be read safely. Write it as YYYY-MM-DD."
     real = [d for d in dates if d[1]]
+    first = FIRST_WORD.match(answer)
+    if first and row.status and first.lastgroup != row.status:
+        yield "the answer's first word doesn't match the status. Fix one of them, then run this again."
+        return  # the checks below depend on the status
     if row.key == "INC-05" and row.status in ("yes", "no"):  # the one question where "no" is the good answer
         if row.status == "no" and not re.search(r"\b(?:aware|know|known|found)\b", answer, re.I):
             yield 'say what you checked and that you are "not aware of" an incident. Nobody can prove there was none.'

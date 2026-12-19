@@ -16,7 +16,7 @@ This kit is for a founder or head of engineering with no security team. You get 
 
 <img src="assets/review-steps.jpg" alt="Four steps to an honest answer. 1: pick yes, partly or no, with one person's name on each. 2: attach a dated file for each yes, with names, IDs and secrets hidden. 3: run the checker and have a second person read it all. 4: send it with your one-page summary and keep a copy." width="100%">
 
-1. **Ask two questions first.** When do they need it, and will they accept a one-page summary with your standard answers instead of their own spreadsheet? Some will. If not, ask which questions could stop the deal.
+1. **Ask two questions first.** When do they need it, and will they accept a one-page summary with your standard answers instead of their own spreadsheet? If not, ask which questions could stop the deal.
 2. **Copy the library** to a private folder outside this repo and keep every row. Work in an .xlsx file, so dates and columns survive, and export a CSV only at the end. For each question, pick "yes", "partly" or "no", and put one person's name on it.
 3. **Fill the blanks with facts.** If you have to ask "do we really do that?", go and look. A "yes" that covers only some systems is a "partly".
 4. **Collect proof in one folder**, with a date on each file. Hide anything that shouldn't leave the company ([list below](#what-never-to-send)).
@@ -165,7 +165,7 @@ Keep the question IDs and column names. For more than one proof file, put a semi
 |---|---|
 | Unfinished answers | A blank left in, a one-word answer, no owner, or "the team" as owner |
 | Weak proof | None named, missing, empty, too old, dated in the future, or one file used for more than three answers |
-| Wording that doesn't fit | "Yes" for something planned, "partly" without what's missing, "no" without a date, or a date that has passed |
+| Wording that doesn't fit | A first word that doesn't match the status, "yes" for something planned, "partly" without what's missing, "no" without a date, or a date that has passed |
 | Promises you can't prove | "100% secure", "bank-level", "never been breached", or "certified" without a named report, issuer, date and proof file. A supplier's report doesn't count as yours |
 | Missing questions | Any library question that isn't in your file |
 | Answers that clash | "Yes, we test restores" with "no, we have no automatic backups" |
@@ -211,10 +211,10 @@ Ask a lawyer. It depends on your contracts and on the law where you and your cus
 ## How we wrote and tested this
 
 - **The guide, library and templates are our own judgment.** We didn't survey buyers or audit firms, and a customer may want something else.
-- **The checker has 33 automated tests.** They cover the exact demo report, honest and risky sentences, made-up secrets, odd spreadsheets, dates and proof files. They passed on a Mac with Python 3.10, 3.12 and 3.14. We haven't tried Windows, Linux, or files saved by Excel or Google Sheets.
-- **The tests don't cover every word it knows.** We ran 358 copies of the checker, each with one small change, mostly one word dropped from a list. The tests noticed 98 of them. So treat the word lists as examples, not as proof that a mistake would be caught.
-- **It misses a lot.** It can't spot a false answer in plain words, such as "We test restores every month", if a fresh file is named. It also misses proof about something else, "MFA is available to staff who want it", "Access is closed within 90 days", clashes outside our 15 pairs, blanks typed as "..." or in round brackets, PINs, and passwords made only of letters.
-- **It raises false alarms too.** A code commit number can look like a key, and a careful answer with an exception in it can look like a gap. Read the row and decide.
+- **The checker has 34 automated tests.** They cover the exact demo report, honest and risky sentences, made-up secrets, odd spreadsheets, dates and proof files. They passed on a Mac with Python 3.10, 3.12 and 3.14. Not tried: Windows, Linux, or files saved by Excel or Google Sheets.
+- **The tests don't cover every word it knows.** We ran 361 copies of the checker, each with one small change, mostly a dropped word. The tests noticed 102 of them. So treat the word lists as examples.
+- **It misses a lot.** It can't spot a false answer such as "We test restores every month", if a fresh file is named. It also misses proof about something else, "MFA is available to staff who want it", "Access is closed within 90 days", plain negatives such as "We have no cyber insurance" marked yes, an insurance policy that has ended, clashes outside our 15 pairs, blanks typed as "..." or in round brackets, PINs, and letters-only passwords.
+- **It raises false alarms too.** A code commit number can look like a key, and a careful answer with an exception in it can look like a gap.
 
 Run the tests with `python3 -m unittest discover -s checker`. **Found a mistake?** [Tell us](CONTRIBUTING.md), without real answers or customer names.
 

@@ -79,6 +79,9 @@ yes|Our host is SOC 2 certified under a SOC 2 report issued by Example Auditors 
 yes|Our hosting provider is ISO 27001 certified. We are not.
 yes|We use TLS everywhere, as recommended by our host.
 yes|We keep a partial index of search terms.
+yes|No customer data is kept on laptops, and we check that monthly.
+partly|MFA is on for email. What remains is the old admin tool. No date set yet.
+partly|MFA is on for email. The remaining part is the old admin tool. No date set yet.
 yes|A leaver who has not finished training loses access.
 yes|The plan was updated in May 2026 [1] by the CTO. [redacted]
 yes|Passwords: minimum 12 characters, checked against leaked lists.
@@ -115,7 +118,8 @@ unfinished|the answer still|yes|We keep the list in #REF! for staff.
 unfinished|the answer is empty|yes|Yes.
 unfinished|the answer is empty|not_applicable|N/A
 wording|the status is "yes"|yes|We plan to do this in the spring.
-wording|the status is "yes"|yes|No, we are still looking for a tool.
+wording|the answer's first word|yes|No, we are still looking for a tool.
+wording|the status is "yes"|yes|Not all of our laptops are covered.
 wording|the status is "yes"|yes|MFA will be enabled for all staff shortly.
 wording|the status is "yes"|yes|Most staff use MFA on their accounts.
 wording|the status is "yes"|yes|All admins use MFA except the old server.
@@ -131,7 +135,8 @@ wording|the status is "yes"|yes|MFA isn't enforced on the support tool.
 wording|the status is "yes"|yes|One shared login is still used by three people.
 wording|the dates in the answer|yes|The last restore test was on 2024-02-01 and it worked.
 wording|the dates in the answer|yes|We restored the main database into a test system on 2023-05-01.
-wording|the status is "no"|no|Yes, this is in place. Reviewed until 2027-01-01.
+wording|the answer's first word|no|Yes, this is in place. Reviewed until 2027-01-01.
+wording|the status is "no"|no|Already in place. Reviewed until 2027-01-01.
 wording|the status is "partly"|partly|Our main database is covered. Target date: 2027-02-01.
 wording|there is no future target|no|We don't have this and it isn't a concern.
 wording|there is no future target|partly|Files are not covered. Databases were tested in May 2026.
@@ -505,6 +510,16 @@ class Library(Case):
                     says_no = column == "pattern_no_plan" and re.search(r"\b(?:no|not|nobody|No|Nobody)\b", sentence)
                     self.assertTrue("@" in sentence or says_no, (item["question_id"], column, sentence))
             self.assertEqual([item[c] for c in ("status", "answer", "owner", "proof_file", "proof_date")], [""] * 5)
+
+    def test_every_pattern_under_a_wrong_status_is_caught(self):
+        wrong = (2, "wording", "the answer's first word doesn't match the status. Fix one of them, then run this again.")
+        columns = {"yes": "pattern_yes", "partly": "pattern_partly", "no": "pattern_no_plan"}
+        for item in self.rows:
+            for right, column in columns.items():
+                answer = re.sub(r"\[FILL IN: ([^\]]*)\]", lambda m: "2026-12-01" if "YYYY" in m[1] else "our main tool", item[column])
+                for status in ("yes", "partly", "no", "n/a"):
+                    found = self.problems(row(question_id=item["question_id"], status=status, answer=answer))
+                    self.assertEqual(wrong in found, status != right, (item["question_id"], column, status))
 
     def test_unfilled_pattern_is_caught_and_rules_use_real_ids(self):
         for item in self.rows:
