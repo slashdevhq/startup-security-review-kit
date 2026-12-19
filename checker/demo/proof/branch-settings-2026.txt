@@ -1,0 +1,3 @@
+DEMO FILE. Example Ledger is a made-up company.
+Branch settings, 2026-11-05
+main: no protection yet.

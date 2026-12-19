@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# Filled-in answers and proof files hold private details. Only the blank library and the made-up demo belong here.
+*.csv
+*.xlsx
+*.pdf
+proof/
+!templates/answer-library.csv
+!checker/demo/answers.csv
+!checker/demo/proof/
+.env*
+.DS_Store
